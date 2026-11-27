@@ -20,12 +20,15 @@ const KIND_NAMES: Record<string, string> = {
 
 const pieceName = (note: Note) => note.piece.label ?? KIND_NAMES[note.piece.kind] ?? note.piece.kind
 
+/** A note made in Studio (on the plan, a render or the project): no piece to show. */
+const fromStudio = (note: Note) => note.piece.kind === 'studio'
+
 function NoteRow({ note, gone }: { note: Note; gone: boolean }) {
   return (
     <li>
       <button
         className="flex w-full flex-col gap-1 rounded-md px-2 py-2 text-left hover:bg-sidebar-accent disabled:cursor-default disabled:hover:bg-transparent"
-        disabled={gone}
+        disabled={gone || fromStudio(note)}
         onClick={() => showPiece(note.piece.id)}
         title={gone ? undefined : 'Mostra il pezzo'}
         type="button"
@@ -48,7 +51,7 @@ export default function NotesPanel() {
   const notes = [...(loaded?.notes ?? [])].reverse()
   const open = notes.filter((note) => !note.done)
   const done = notes.filter((note) => note.done)
-  const gone = (note: Note) => !(note.piece.id in nodes)
+  const gone = (note: Note) => !fromStudio(note) && !(note.piece.id in nodes)
 
   return (
     <div className="flex flex-col gap-3 p-4 text-sidebar-foreground">
