@@ -5,8 +5,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, thumbnailUrl } from './http'
 import {
   EXISTING,
+  type Filing,
   INSPIRATION,
   listSourceImages,
+  loadFiling,
   PLACE,
   PRODUCTS,
   referenceGroups,
@@ -59,7 +61,7 @@ function Shelf({
             className={`overflow-hidden rounded-md ring-1 ring-border/50 hover:ring-border ${FOCUS}`}
             key={image.relative}
             onClick={() => setOpen(index)}
-            title={image.relative}
+            title={image.caption || image.relative}
             type="button"
           >
             <img
@@ -96,7 +98,7 @@ function Shelf({
         items={images.map((image) => ({
           src: thumbnailUrl(sceneId, image.path, 1920),
           alt: image.name,
-          caption: image.relative,
+          caption: image.caption || image.relative,
         }))}
         onIndex={setOpen}
       />
@@ -125,23 +127,61 @@ function useSourceImages(sceneId: string, prefix: string) {
   return { images, error, reload }
 }
 
-/** Luogo: the place as it is (`sources/photos/`), and its details kept or copied (`refs/esistente/`). */
+/** The archive's filing, loaded once per scene; null until it arrives or when it cannot. */
+function useFiling(sceneId: string) {
+  const [filing, setFiling] = useState<Filing | null>(null)
+  useEffect(() => {
+    loadFiling(sceneId).then(setFiling, () => setFiling(null))
+  }, [sceneId])
+  return filing
+}
+
+/** Images with their room and caption, kept to one room when one is chosen. */
+function filed(images: SourceImage[], filing: Filing | null, room: string) {
+  return images
+    .map((image) => ({ ...image, ...filing?.byPath.get(image.path) }))
+    .filter((image) => !room || image.room === room)
+}
+
+/** Luogo: the place as it is (`sources/photos/`), and its details kept or copied (`refs/esistente/`),
+ * filtered by the room Studio filed them under. */
 export function PlaceTab({ sceneId }: { sceneId: string }) {
   const photos = useSourceImages(sceneId, PLACE)
   const details = useSourceImages(sceneId, EXISTING)
+  const filing = useFiling(sceneId)
+  const [room, setRoom] = useState('')
   const error = photos.error ?? details.error
+  const used = new Set([...(filing?.byPath.values() ?? [])].map((f) => f.room).filter(Boolean))
+  const rooms = Object.entries(filing?.rooms ?? {}).filter(([id]) => used.has(id))
   return (
     <div className="flex flex-col gap-5">
+      {rooms.length > 0 && (
+        <label className="flex items-center justify-between gap-2 text-muted-foreground text-xs">
+          Ambiente
+          <select
+            className="rounded-md border border-border bg-transparent px-2 py-1 text-foreground"
+            onChange={(event) => setRoom(event.target.value)}
+            value={room}
+          >
+            <option value="">Tutti</option>
+            {rooms.map(([id, item]) => (
+              <option key={id} value={id}>
+                {item.label || id}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <Shelf
         folder={PLACE}
-        images={photos.images}
+        images={filed(photos.images, filing, room)}
         onUploaded={photos.reload}
         sceneId={sceneId}
         title="Foto del luogo"
       />
       <Shelf
         folder={EXISTING}
-        images={details.images}
+        images={filed(details.images, filing, room)}
         onUploaded={details.reload}
         sceneId={sceneId}
         title="Dettagli da tenere o copiare"

@@ -1,7 +1,32 @@
 import { projectApi, replyOf } from './http'
 
-/** A project image under `sources/`, as our server lists it. */
-export type SourceImage = { id: string; name: string; path: string; relative: string }
+/** A project image under `sources/`, as our server lists it; room and caption from its archive filing. */
+export type SourceImage = {
+  id: string
+  name: string
+  path: string
+  relative: string
+  room?: string
+  caption?: string
+}
+
+/** The archive's filing: each image's room and caption by path, and the project's rooms. */
+export type Filing = {
+  rooms: Record<string, { label?: string }>
+  byPath: Map<string, { room: string; caption?: string }>
+}
+
+export async function loadFiling(sceneId: string): Promise<Filing> {
+  const response = await fetch(`${projectApi(sceneId)}/archive`, { cache: 'no-store' })
+  const { entries, rooms } = await replyOf<{
+    entries: { path: string; room: string; caption?: string }[]
+    rooms: Filing['rooms']
+  }>(response, 'Archivio non disponibile')
+  return {
+    rooms,
+    byPath: new Map(entries.map((e) => [e.path, { room: e.room, caption: e.caption }])),
+  }
+}
 
 /** Photos of the place as it is: heavy, kept out of git and of publish. */
 export const PLACE = 'photos/'
