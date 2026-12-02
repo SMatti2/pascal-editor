@@ -35,8 +35,8 @@ test('each reference sits in one group; the rest stays visible as unsorted', () 
     image('refs/prodotti/grohe/rubinetto.jpg'),
     image('refs/vecchia.png'),
   ])
+  // the place's details (refs/esistente) show with the place, in no group here
   expect(Object.values(groups).map((list) => list.map((i) => i.relative))).toEqual([
-    ['refs/esistente/mensola.png'],
     ['refs/ispirazione/mood.png'],
     ['refs/prodotti/grohe/rubinetto.jpg'],
     ['refs/vecchia.png'],

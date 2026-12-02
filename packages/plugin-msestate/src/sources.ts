@@ -57,7 +57,6 @@ export function referenceGroups(images: SourceImage[]) {
   const under = (prefix: string) => (image: SourceImage) => image.relative.startsWith(prefix)
   const grouped = [EXISTING, INSPIRATION, PRODUCTS]
   return {
-    existing: images.filter(under(EXISTING)),
     inspiration: images.filter(under(INSPIRATION)),
     products: images.filter(under(PRODUCTS)),
     unsorted: images.filter((image) => !grouped.some((prefix) => under(prefix)(image))),
