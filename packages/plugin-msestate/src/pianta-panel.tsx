@@ -3,7 +3,7 @@
 import { useScene } from '@pascal-app/core'
 import { Download, ExternalLink } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { sceneIdFromPath } from './capture'
+import { currentSceneId } from './capture'
 import { errorMessage } from './http'
 import { exportGlb } from './model-export'
 import { currentPlan, drawPlan, type Plan, planDimensions, type Sheet, sheetUrl } from './plan'
@@ -18,7 +18,7 @@ const LINK =
 
 /** Pianta: our 1:50 drawing of the scene as it is now: cut walls, pens, dimension chains, SVG and DXF. */
 export default function PiantaPanel() {
-  const sceneId = typeof window === 'undefined' ? null : sceneIdFromPath(window.location.pathname)
+  const sceneId = currentSceneId()
   const [plan, setPlan] = useState<Plan | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)

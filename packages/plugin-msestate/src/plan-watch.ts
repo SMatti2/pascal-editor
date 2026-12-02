@@ -1,5 +1,5 @@
 import { sha256Hex, useScene } from '@pascal-app/core'
-import { sceneIdFromPath } from './capture'
+import { currentSceneId } from './capture'
 import { exportGlb, showing3d } from './model-export'
 import { currentPlan, drawPlan, type Plan, planDimensions } from './plan'
 
@@ -39,7 +39,7 @@ export function startPlanWatch(): void {
   }
 
   const tick = async () => {
-    const sceneId = sceneIdFromPath(window.location.pathname)
+    const sceneId = currentSceneId()
     if (!sceneId) return
     const { nodes, dirtyNodes } = useScene.getState()
     if (running || dirtyNodes.size > 0 || !showing3d() || Object.keys(nodes).length === 0) {

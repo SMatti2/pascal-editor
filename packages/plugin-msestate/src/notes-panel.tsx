@@ -1,7 +1,7 @@
 'use client'
 
 import { useScene } from '@pascal-app/core'
-import { sceneIdFromPath } from './capture'
+import { currentSceneId } from './capture'
 import { NoteText } from './note-text'
 import { type Note, showPiece, useNotes } from './notes'
 
@@ -45,7 +45,7 @@ function NoteRow({ note, gone }: { note: Note; gone: boolean }) {
 
 /** The project's notes: open ones first, newest on top; click one to see its piece. */
 export default function NotesPanel() {
-  const sceneId = typeof window === 'undefined' ? null : sceneIdFromPath(window.location.pathname)
+  const sceneId = currentSceneId()
   const loaded = useNotes(sceneId)
   const nodes = useScene((s) => s.nodes)
   const notes = [...(loaded?.notes ?? [])].reverse()

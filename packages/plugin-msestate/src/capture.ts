@@ -16,6 +16,10 @@ export function sceneIdFromPath(pathname: string): string | null {
   return match ? decodeURIComponent(match[1] as string) : null
 }
 
+/** The scene this page edits; null on the server and off a project page. */
+export const currentSceneId = (): string | null =>
+  typeof window === 'undefined' ? null : sceneIdFromPath(window.location.pathname)
+
 /** The hash of the scene graph as rendered: a capture of an older graph is out of date. */
 export async function sceneHash(nodes: object): Promise<string> {
   return sha256Hex(new TextEncoder().encode(JSON.stringify(nodes)))

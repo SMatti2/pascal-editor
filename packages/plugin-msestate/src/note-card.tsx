@@ -2,7 +2,7 @@
 
 import type { AnyNode } from '@pascal-app/core'
 import { useEffect, useRef, useState } from 'react'
-import { sceneIdFromPath } from './capture'
+import { currentSceneId } from './capture'
 import { errorMessage } from './http'
 import { NoteText } from './note-text'
 import { changeNote, type NoteChange, pieceOf, useNotes } from './notes'
@@ -13,7 +13,7 @@ import { changeNote, type NoteChange, pieceOf, useNotes } from './notes'
  * edit it.
  */
 export default function NoteCard({ node }: { node: AnyNode }) {
-  const sceneId = typeof window === 'undefined' ? null : sceneIdFromPath(window.location.pathname)
+  const sceneId = currentSceneId()
   const loaded = useNotes(sceneId)
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState<string | null>(null)

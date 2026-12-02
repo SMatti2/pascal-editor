@@ -3,7 +3,7 @@
 import { SegmentedControl } from '@pascal-app/editor'
 import { useViewer } from '@pascal-app/viewer'
 import { useState } from 'react'
-import { sceneIdFromPath } from './capture'
+import { currentSceneId } from './capture'
 import { RenderTab } from './render-tab'
 import { PlaceTab, ReferencesTab } from './sources-tab'
 import { staleViews, useSceneHash, useViews, ViewsTab } from './views-tab'
@@ -22,7 +22,7 @@ const TABS: { label: string; value: Tab }[] = [
  * view made an ultra-realistic photo (Render).
  */
 export default function FotoPanel() {
-  const sceneId = typeof window === 'undefined' ? null : sceneIdFromPath(window.location.pathname)
+  const sceneId = currentSceneId()
   return sceneId ? <Tabs sceneId={sceneId} /> : null
 }
 
