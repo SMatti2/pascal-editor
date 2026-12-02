@@ -33,6 +33,7 @@ import {
 import { useViewerUiSounds } from '@pascal-app/viewer/sfx'
 import {
   type ActionMenuPlacement,
+  FLOATING_SURFACE,
   ParametricViewerRooms,
   SceneLoader,
   SceneLoadFailed,
@@ -149,6 +150,7 @@ import { SelectionManager } from './selection-manager'
 import { SiteEdgeLabels } from './site-edge-labels'
 import { SlabHoleHighlights } from './slab-hole-highlights'
 import { SnapshotCaptureOverlay } from './snapshot-capture-overlay'
+import { EditorThreeContextBridge } from './three-context-bridge'
 import { type SnapshotCameraData, ThumbnailGenerator } from './thumbnail-generator'
 import { VectorEdgeExtractor } from './vector-edge-extractor'
 import { HostView } from './views/host-view'
@@ -642,7 +644,7 @@ function ShortcutSequence({ keys }: { keys: ShortcutKey[] }) {
     <div className="flex flex-wrap items-center gap-1">
       {keys.map((key, index) => (
         <div className="flex items-center gap-1" key={`${key.value}-${index}`}>
-          {index > 0 ? <span className="text-[10px] text-muted-foreground/70">+</span> : null}
+          {index > 0 ? <span className="text-[10px] text-dim-foreground">+</span> : null}
           <InlineShortcutKey shortcutKey={key} />
         </div>
       ))}
@@ -654,14 +656,14 @@ function CameraControlHintItem({ hint }: { hint: CameraControlHint }) {
   const i18n = usePascalI18n()
   return (
     <div className="flex min-w-0 flex-col items-center gap-1.5 px-4 text-center first:pl-0 last:pr-0">
-      <span className="font-medium text-[10px] text-muted-foreground/60 tracking-[0.03em]">
+      <span className="font-medium text-[11px] text-dim-foreground">
         {i18n._(CAMERA_HINT_ACTION_LABELS[hint.action])}
       </span>
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <ShortcutSequence keys={hint.keys} />
         {hint.alternativeKeys ? (
           <>
-            <span className="text-[10px] text-muted-foreground/40">/</span>
+            <span className="text-[10px] text-dim-foreground">/</span>
             <ShortcutSequence keys={hint.alternativeKeys} />
           </>
         ) : null}
@@ -698,10 +700,13 @@ function ViewerCanvasControlsHint({
     >
       <section
         aria-label={i18n._({ id: 'editor.cameraControlsHint', message: 'Camera controls hint' })}
-        className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-border/35 bg-background/90 px-3.5 py-2.5 shadow-elevation-4 backdrop-blur-xl"
+        className={cn(
+          'pointer-events-auto flex items-start gap-3 rounded-[12px] px-3.5 py-2.5',
+          FLOATING_SURFACE,
+        )}
       >
         <div
-          className="grid min-w-0 flex-1 items-start divide-x divide-border/18"
+          className="grid min-w-0 flex-1 items-start divide-x divide-border"
           style={{ gridTemplateColumns: `repeat(${hints.length}, minmax(0, 1fr))` }}
         >
           {hints.map((hint) => (
@@ -715,7 +720,7 @@ function ViewerCanvasControlsHint({
                 id: 'editor.dismissCameraControlsHint',
                 message: 'Dismiss camera controls hint',
               })}
-              className="flex h-5 shrink-0 items-center justify-center self-center border-border/18 border-l pl-3 text-muted-foreground/70 transition-colors hover:text-foreground"
+              className="flex h-5 shrink-0 items-center justify-center self-center border-border border-l pl-3 text-dim-foreground transition-colors hover:text-foreground"
               onClick={onDismiss}
               type="button"
             >
@@ -1001,6 +1006,7 @@ const ViewerSceneContent = memo(function ViewerSceneContent({
       {isFirstPersonMode && <FirstPersonControls />}
       {isCaptureMode && !isXRMode && <CaptureCameraRig />}
       {!isXRMode && <CustomCameraControls sceneReady={!isLoading} />}
+      <EditorThreeContextBridge />
       {!isXRMode && <FollowPascal />}
       {!isXRMode && <ThumbnailGenerator onThumbnailCapture={onThumbnailCapture} />}
       {!isXRMode && <VectorEdgeExtractor />}
@@ -1355,6 +1361,12 @@ const ViewerCanvas = memo(function ViewerCanvas({
         {sceneDataPending ? <SceneDataPendingNotice /> : null}
         <QuickMeasurementHud />
         <DeleteConfirmationDialog />
+        {!isVersionPreviewMode && (
+          <PointAskLayer
+            enrichedRegions={pointAsk?.enrichedRegions}
+            freeClick={pointAsk?.freeClick}
+          />
+        )}
         <div
           className="absolute inset-0 grid"
           data-view-split={layout.split || undefined}
@@ -1399,12 +1411,6 @@ const ViewerCanvas = memo(function ViewerCanvas({
                 containerRef={viewer3dRef}
                 isVersionPreviewMode={isVersionPreviewMode}
               />
-              {!isVersionPreviewMode && (
-                <PointAskLayer
-                  enrichedRegions={pointAsk?.enrichedRegions}
-                  freeClick={pointAsk?.freeClick}
-                />
-              )}
               {!showLoader && isCameraControlsHintVisible && !isFirstPersonMode ? (
                 <ViewerCanvasControlsHint
                   belowTopMenu={hintBelowTopMenu}
@@ -1455,7 +1461,7 @@ const ViewerCanvas = memo(function ViewerCanvas({
                 // Beside the compass (which moves to the plan's corner when the plan is on the right).
                 <SkyControl
                   height={SKY_DOCK_HEIGHT.editor}
-                  style={{ left: planOnRight ? 12 : 52 }}
+                  style={{ left: planOnRight ? 12 : 48 }}
                 />
               ) : null}
             </div>
@@ -1503,16 +1509,20 @@ const ViewerCanvas = memo(function ViewerCanvas({
 
 function PreviewStage({
   isFirstPersonMode,
+  isVersionPreviewMode = false,
   mode,
   onModeChange,
+  pointAsk,
   projectName,
   showLoader,
   loadingOverlay,
   viewerContent,
 }: {
   isFirstPersonMode: boolean
+  isVersionPreviewMode?: boolean
   mode: ViewerStageMode
   onModeChange: (mode: ViewerStageMode) => void
+  pointAsk?: EditorProps['pointAsk']
   projectName?: string | null
   showLoader: boolean
   loadingOverlay: ReactNode
@@ -1537,6 +1547,12 @@ function PreviewStage({
 
   return (
     <div className="dark relative h-full w-full overflow-hidden bg-neutral-100 text-foreground">
+      {isFirstPersonMode && !isVersionPreviewMode ? (
+        <PointAskLayer
+          enrichedRegions={pointAsk?.enrichedRegions}
+          freeClick={pointAsk?.freeClick}
+        />
+      ) : null}
       {isFirstPersonMode ? (
         <FirstPersonOverlay onExit={() => useEditor.getState().setFirstPersonMode(false)} />
       ) : (
@@ -1546,6 +1562,11 @@ function PreviewStage({
           projectName={projectName}
         />
       )}
+      {isFirstPersonMode && !isVersionPreviewMode ? (
+        <div className="pointer-events-none fixed top-6 right-6 z-40">
+          <HelperManager pointAsk={pointAsk} />
+        </div>
+      ) : null}
 
       {stageMode === '3d' && !isFirstPersonMode ? <ViewerHoverLabel /> : null}
       <ViewerStage
@@ -1937,6 +1958,7 @@ function EditorContent({
       <StairEditSystem />
       {isFirstPersonMode && <FirstPersonControls />}
       <CustomCameraControls />
+      <EditorThreeContextBridge />
       <ThumbnailGenerator onThumbnailCapture={onThumbnailCapture} />
       <VectorEdgeExtractor />
       <InteractiveSystem />
@@ -2069,9 +2091,11 @@ function EditorContent({
         {!isLoading && isPreviewMode ? (
           <PreviewStage
             isFirstPersonMode={isFirstPersonMode}
+            isVersionPreviewMode={isVersionPreviewMode}
             loadingOverlay={loadingOverlay}
             mode={previewStageMode}
             onModeChange={setPreviewStageMode}
+            pointAsk={pointAsk}
             projectName={projectName}
             showLoader={visibleLoader}
             viewerContent={previewViewerContent}
@@ -2158,9 +2182,11 @@ function EditorContent({
       {!isLoading && isPreviewMode ? (
         <PreviewStage
           isFirstPersonMode={isFirstPersonMode}
+          isVersionPreviewMode={isVersionPreviewMode}
           loadingOverlay={loadingOverlay}
           mode={previewStageMode}
           onModeChange={setPreviewStageMode}
+          pointAsk={pointAsk}
           projectName={projectName}
           showLoader={visibleLoader}
           viewerContent={previewViewerContent}
