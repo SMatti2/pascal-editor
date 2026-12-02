@@ -21,8 +21,9 @@ export function showsWholeBuilding(state: {
 
 /**
  * Whether the editor hides the levels above the selected one in a level mode: stacked hides
- * them, so the storey being worked on is never covered; exploded pulls every level apart and
- * shows them all; solo shows the selected level alone.
+ * them, so the storey being worked on is never covered, and so does 'manual' (persisted by an
+ * older build, it opens as stacked); exploded pulls every level apart and shows them all; solo
+ * shows the selected level alone.
  */
 export const hidesLevelsAbove = (levelMode: string) =>
   levelMode === 'stacked' || levelMode === 'manual'
