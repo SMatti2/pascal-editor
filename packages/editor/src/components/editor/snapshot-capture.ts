@@ -182,14 +182,15 @@ export function deliverSnapshot<
     presentation?: ThumbnailGenerateEvent['presentation']
   },
 >(
-  event: Pick<ThumbnailGenerateEvent, 'requestId' | 'ephemeral'>,
+  event: Pick<ThumbnailGenerateEvent, 'requestId' | 'ephemeral' | 'captureMode' | 'cameraPose'>,
   blob: Blob,
   cameraData: T,
   onCapture: (blob: Blob, cameraData: T) => void | Promise<void>,
-  camera?: SnapshotFrameCamera,
+  viewportCamera?: PerspectiveCamera | OrthographicCamera,
 ): void | Promise<void> {
   // An ephemeral frame is never stored: with no caller to answer, it is dropped.
   if (event.ephemeral) {
+    const camera = viewportCamera && frameCamera(viewportCamera, event)
     if (event.requestId)
       emitter.emit('snapshot:captured', {
         requestId: event.requestId,

@@ -534,15 +534,14 @@ describe('the camera behind a frame', () => {
     const onCaptured = (event: SnapshotCapturedEvent) => received.push(event)
     emitter.on('snapshot:captured', onCaptured)
     try {
-      const shot = frameCamera(camera, { captureMode: 'viewport' })
       await deliverSnapshot(
-        { requestId: 'view-2', ephemeral: true },
+        { requestId: 'view-2', ephemeral: true, captureMode: 'viewport' },
         new Blob(['frame']),
         { position: [1, 2, 3] as [number, number, number], target: null },
         () => {},
-        shot,
+        camera,
       )
-      expect(received[0]?.camera).toEqual(shot)
+      expect(received[0]?.camera).toEqual(frameCamera(camera, { captureMode: 'viewport' }))
     } finally {
       emitter.off('snapshot:captured', onCaptured)
     }

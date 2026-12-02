@@ -50,7 +50,6 @@ import {
   createSnapshotQueue,
   deliverSnapshot,
   enqueueSnapshotCapture,
-  frameCamera,
   runSnapshotCapture,
 } from './snapshot-capture'
 
@@ -1127,13 +1126,7 @@ export const ThumbnailGenerator = ({ onThumbnailCapture }: ThumbnailGeneratorPro
               trace('callback', { bytes: blob.size })
               await within(
                 Promise.resolve(
-                  deliverSnapshot(
-                    event,
-                    blob,
-                    cameraData,
-                    onCapture,
-                    frameCamera(thumbnailCamera, event),
-                  ),
+                  deliverSnapshot(event, blob, cameraData, onCapture, thumbnailCamera),
                 ),
                 CAPTURE_SETTLE_MS,
                 'The snapshot host never took the frame.',
@@ -1295,15 +1288,7 @@ export const ThumbnailGenerator = ({ onThumbnailCapture }: ThumbnailGeneratorPro
             }
             trace('callback', { bytes: blob.size })
             await within(
-              Promise.resolve(
-                deliverSnapshot(
-                  event,
-                  blob,
-                  cameraData,
-                  onCapture,
-                  frameCamera(thumbnailCamera, event),
-                ),
-              ),
+              Promise.resolve(deliverSnapshot(event, blob, cameraData, onCapture, thumbnailCamera)),
               CAPTURE_SETTLE_MS,
               'The snapshot host never took the frame.',
             )
