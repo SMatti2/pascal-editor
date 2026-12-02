@@ -37,10 +37,17 @@ export async function changeView(sceneId: string, change: Change): Promise<View[
   return (await postJson<{ views: View[] }>(viewsUrl(sceneId), change, 'Vista non salvata')).views
 }
 
-/** The pose Pascal shoots a stored camera from; only a perspective camera has one. */
-export function poseOf(camera: SnapshotFrameCamera): SnapshotCapturePose {
+type PerspectiveCamera = SnapshotFrameCamera & { projection: 'perspective'; fov: number }
+
+/** Throws unless the camera is a perspective one with its fov: only that kind can be a view. */
+function assertPerspective(camera: SnapshotFrameCamera): asserts camera is PerspectiveCamera {
   if (camera.projection !== 'perspective' || !camera.fov)
     throw new Error('Passa alla vista prospettica per salvare la vista')
+}
+
+/** The pose Pascal shoots a stored camera from; only a perspective camera has one. */
+export function poseOf(camera: SnapshotFrameCamera): SnapshotCapturePose {
+  assertPerspective(camera)
   return { position: camera.position, quaternion: camera.quaternion, fov: camera.fov }
 }
 
@@ -48,7 +55,7 @@ export function poseOf(camera: SnapshotFrameCamera): SnapshotCapturePose {
 async function viewportFrame(projectId: string) {
   const frame = await requestFrame(projectId)
   if (!frame.camera) throw new Error('L’editor non ha restituito la camera')
-  poseOf(frame.camera)
+  assertPerspective(frame.camera)
   return frame as typeof frame & { camera: SnapshotFrameCamera }
 }
 
