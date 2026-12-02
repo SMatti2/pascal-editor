@@ -1,4 +1,4 @@
-import { projectApi, replyOf, uuid } from './http'
+import { getJson, projectApi, replyOf, uuid } from './http'
 
 /** A project image under `sources/`, as our server lists it; room and caption from its archive filing. */
 export type SourceImage = {
@@ -17,11 +17,10 @@ export type Filing = {
 }
 
 export async function loadFiling(sceneId: string): Promise<Filing> {
-  const response = await fetch(`${projectApi(sceneId)}/archive`, { cache: 'no-store' })
-  const { entries, rooms } = await replyOf<{
+  const { entries, rooms } = await getJson<{
     entries: { path: string; room: string; caption?: string }[]
     rooms: Filing['rooms']
-  }>(response, 'Archivio non disponibile')
+  }>(`${projectApi(sceneId)}/archive`, 'Archivio non disponibile')
   return {
     rooms,
     byPath: new Map(entries.map((e) => [e.path, { room: e.room, caption: e.caption }])),
@@ -41,9 +40,8 @@ export const PRODUCTS = 'refs/prodotti/'
 
 /** The project's images (PNG, JPEG, WebP) under `sources/<prefix>`. */
 export async function listSourceImages(sceneId: string, prefix: string): Promise<SourceImage[]> {
-  const response = await fetch(`${projectApi(sceneId)}/sources?images=1`, { cache: 'no-store' })
-  const { entries } = await replyOf<{ entries: SourceImage[] }>(
-    response,
+  const { entries } = await getJson<{ entries: SourceImage[] }>(
+    `${projectApi(sceneId)}/sources?images=1`,
     'Immagini non disponibili',
   )
   return entries.filter((entry) => entry.relative.startsWith(prefix))

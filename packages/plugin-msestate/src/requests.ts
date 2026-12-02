@@ -1,4 +1,4 @@
-import { projectApi, replyOf } from './http'
+import { getJson, postJson, projectApi } from './http'
 
 /** A render request our server froze for Antigravity, with the results saved beside it. */
 export type RenderRequest = {
@@ -28,17 +28,13 @@ export async function createRequest(
   appearance: string,
   references: ReferenceChoice[],
 ): Promise<PreparedRequest> {
-  const response = await fetch(api(sceneId), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ capture, appearance, references }),
-  })
-  return (await replyOf<{ request: PreparedRequest }>(response, 'Richiesta non creata')).request
+  const body = { capture, appearance, references }
+  return (await postJson<{ request: PreparedRequest }>(api(sceneId), body, 'Richiesta non creata'))
+    .request
 }
 
 export async function listRequests(sceneId: string): Promise<RenderRequest[]> {
-  const response = await fetch(api(sceneId), { cache: 'no-store' })
-  return (await replyOf<{ requests: RenderRequest[] }>(response, 'Richieste non disponibili'))
+  return (await getJson<{ requests: RenderRequest[] }>(api(sceneId), 'Richieste non disponibili'))
     .requests
 }
 

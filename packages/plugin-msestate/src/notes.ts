@@ -2,7 +2,7 @@ import { type AnyNode, type AnyNodeId, emitter, sceneRegistry } from '@pascal-ap
 import { useViewer } from '@pascal-app/viewer'
 import { useEffect, useSyncExternalStore } from 'react'
 import { Box3, Vector3 } from 'three'
-import { errorMessage, projectApi, replyOf } from './http'
+import { errorMessage, getJson, postJson, projectApi } from './http'
 
 /** What a note points at, kept with it so it still reads if the piece is later rebuilt or deleted. */
 export type NotePiece = {
@@ -123,8 +123,7 @@ const api = (sceneId: string) => `${projectApi(sceneId)}/pascal/notes`
 
 async function load(sceneId: string) {
   try {
-    const response = await fetch(api(sceneId), { cache: 'no-store' })
-    const { notes } = await replyOf<{ notes: Note[] }>(response, 'Note non disponibili')
+    const { notes } = await getJson<{ notes: Note[] }>(api(sceneId), 'Note non disponibili')
     publish({ sceneId, notes, error: null })
   } catch (failure) {
     publish({ sceneId, notes: [], error: errorMessage(failure) })
@@ -133,12 +132,7 @@ async function load(sceneId: string) {
 
 /** Apply one change on the server; the notes it returns replace ours. Throws the server's refusal. */
 export async function changeNote(sceneId: string, change: NoteChange) {
-  const response = await fetch(api(sceneId), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(change),
-  })
-  const { notes } = await replyOf<{ notes: Note[] }>(response, 'Nota non salvata')
+  const { notes } = await postJson<{ notes: Note[] }>(api(sceneId), change, 'Nota non salvata')
   publish({ sceneId, notes, error: null })
 }
 

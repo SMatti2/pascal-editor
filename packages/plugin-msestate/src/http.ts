@@ -20,6 +20,21 @@ export async function replyOf<T>(response: Response, fallback: string): Promise<
   return body
 }
 
+/** GET a fresh JSON reply from our server; throws its refusal. */
+export async function getJson<T>(url: string, fallback: string): Promise<T> {
+  return replyOf<T>(await fetch(url, { cache: 'no-store' }), fallback)
+}
+
+/** POST a JSON body to our server; throws its refusal. */
+export async function postJson<T>(url: string, body: unknown, fallback: string): Promise<T> {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  return replyOf<T>(response, fallback)
+}
+
 /** A project image through our server's thumbnail route (192, 384, 768 or 1920 px wide). */
 export const thumbnailUrl = (sceneId: string, path: string, width: 192 | 384 | 768 | 1920) =>
   `${projectApi(sceneId)}/thumbnails?${new URLSearchParams({ path, width: String(width) })}`

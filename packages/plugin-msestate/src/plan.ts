@@ -1,6 +1,6 @@
 import type { AnyNode, AnyNodeId, ConstructionDimensionNode } from '@pascal-app/core'
 import { resolveMeasurementAnchor } from '@pascal-app/nodes'
-import { projectApi, replyOf } from './http'
+import { getJson, projectApi, replyOf } from './http'
 
 /** A construction dimension with its anchors resolved now, as our server prints it (Pascal metres). */
 export type PlanDimension = {
@@ -67,6 +67,6 @@ export async function drawPlan(sceneId: string, glb: Blob, dimensions: PlanDimen
 }
 
 export async function currentPlan(sceneId: string): Promise<Plan | null> {
-  const response = await fetch(`${api(sceneId)}/plans`, { cache: 'no-store' })
-  return (await replyOf<{ plan: Plan | null }>(response, 'Pianta non disponibile')).plan
+  return (await getJson<{ plan: Plan | null }>(`${api(sceneId)}/plans`, 'Pianta non disponibile'))
+    .plan
 }

@@ -1,6 +1,6 @@
 import { emitter, type SnapshotCapturePose, type SnapshotFrameCamera } from '@pascal-app/core'
 import { type SavedCapture, saveCapture, stampScene } from './capture'
-import { projectApi, replyOf } from './http'
+import { getJson, postJson, projectApi } from './http'
 import { hiddenLevels, requestFrame } from './view'
 
 /**
@@ -26,19 +26,15 @@ type Change =
   | { action: 'rename'; id: string; name: string }
   | { action: 'delete'; id: string }
 
+const viewsUrl = (sceneId: string) => `${projectApi(sceneId)}/pascal/views`
+
 export async function listViews(sceneId: string): Promise<View[]> {
-  const response = await fetch(`${projectApi(sceneId)}/pascal/views`, { cache: 'no-store' })
-  return (await replyOf<{ views: View[] }>(response, 'Viste non disponibili')).views
+  return (await getJson<{ views: View[] }>(viewsUrl(sceneId), 'Viste non disponibili')).views
 }
 
 /** One change to the views; the server answers with all of them after it. */
 export async function changeView(sceneId: string, change: Change): Promise<View[]> {
-  const response = await fetch(`${projectApi(sceneId)}/pascal/views`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(change),
-  })
-  return (await replyOf<{ views: View[] }>(response, 'Vista non salvata')).views
+  return (await postJson<{ views: View[] }>(viewsUrl(sceneId), change, 'Vista non salvata')).views
 }
 
 /** The pose Pascal shoots a stored camera from; only a perspective camera has one. */
