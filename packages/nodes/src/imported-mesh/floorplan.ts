@@ -1,10 +1,10 @@
-import type {
-  FloorplanGeometry,
-  FloorplanPoint,
-  GeometryContext,
-  ImportedMeshNode,
+import {
+  type FloorplanGeometry,
+  type FloorplanPoint,
+  type GeometryContext,
+  type ImportedMeshNode,
+  readFloorplanContext,
 } from '@pascal-app/core'
-import { readFloorplanContext } from '@pascal-app/editor'
 import { OVERHEAD_STYLE, PLAN_CUT_HEIGHT } from '../block/floorplan'
 import { convexHull } from '../shared/convex-hull'
 
