@@ -1,5 +1,5 @@
-import { type SnapshotCapturedEvent, useScene } from '@pascal-app/core'
-import { projectApi, replyOf } from './http'
+import { type SnapshotCapturedEvent, sha256Hex, useScene } from '@pascal-app/core'
+import { projectApi, replyOf, uuid } from './http'
 import { hiddenLevels, requestFrame } from './view'
 
 /** A capture our server kept: its operation id and project-relative files. */
@@ -19,9 +19,7 @@ export function sceneIdFromPath(pathname: string): string | null {
 
 /** The hash of the scene graph as rendered: a capture of an older graph is out of date. */
 export async function sceneHash(nodes: object): Promise<string> {
-  const text = JSON.stringify(nodes)
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+  return sha256Hex(new TextEncoder().encode(JSON.stringify(nodes)))
 }
 
 /** Saved version from the editor's scene API (its ETag) and the hash of the nodes in memory. */
@@ -39,7 +37,7 @@ export async function saveCapture(
   scene: SceneStamp,
   hidden: string[] = [],
 ): Promise<SavedCapture> {
-  const id = crypto.randomUUID()
+  const id = uuid()
   const body = new FormData()
   body.append('operation_id', id)
   body.append('scene_id', scene.id)

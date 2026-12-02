@@ -354,6 +354,7 @@
         "packages/editor/src/**",
         "packages/nodes/src/**",
         "apps/editor/**",
+        "packages/plugin-msestate/src/**",
         "!**/*.test.ts",
         "!**/*.test.tsx",
         "!packages/core/src/lib/sha256.ts"

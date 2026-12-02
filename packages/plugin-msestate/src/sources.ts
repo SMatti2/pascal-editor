@@ -1,4 +1,4 @@
-import { projectApi, replyOf } from './http'
+import { projectApi, replyOf, uuid } from './http'
 
 /** A project image under `sources/`, as our server lists it; room and caption from its archive filing. */
 export type SourceImage = {
@@ -77,7 +77,7 @@ export async function uploadSourceImage(
 ): Promise<SourceImage> {
   const body = new FormData()
   body.append('path', folder.replace(/\/$/, ''))
-  body.append('operation_id', crypto.randomUUID())
+  body.append('operation_id', uuid())
   body.append('file', file, file.name)
   const response = await fetch(`${projectApi(sceneId)}/sources/upload`, { method: 'POST', body })
   return (await replyOf<{ file: SourceImage }>(response, 'Caricamento non riuscito')).file

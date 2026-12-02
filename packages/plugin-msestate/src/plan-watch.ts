@@ -1,4 +1,4 @@
-import { useScene } from '@pascal-app/core'
+import { sha256Hex, useScene } from '@pascal-app/core'
 import { sceneIdFromPath } from './capture'
 import { exportGlb, showing3d } from './model-export'
 import { currentPlan, drawPlan, type Plan, planDimensions } from './plan'
@@ -8,11 +8,7 @@ export const IDLE_MS = 30_000
 
 /** First 12 hex characters of the SHA-256, as our server prints `glb_sha256`. */
 export async function sha12(blob: Blob): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('')
-    .slice(0, 12)
+  return (await sha256Hex(await blob.arrayBuffer())).slice(0, 12)
 }
 
 /** True when the server's plan was drawn from another model or with another number of dimensions. */

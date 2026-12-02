@@ -1,6 +1,7 @@
 import {
   emitter,
   type LevelNode,
+  randomId,
   type SnapshotCapturedEvent,
   type SnapshotCapturePose,
   useScene,
@@ -20,7 +21,7 @@ export type Shot = { pose: SnapshotCapturePose; size: { w: number; h: number } }
  * left where it is.
  */
 export function requestFrame(projectId: string, shot?: Shot): Promise<SnapshotCapturedEvent> {
-  const requestId = crypto.randomUUID()
+  const requestId = randomId()
   return new Promise((resolve, reject) => {
     const done = () => {
       clearTimeout(timer)
