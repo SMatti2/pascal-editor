@@ -1,6 +1,5 @@
 import { type SnapshotCapturedEvent, sha256Hex, useScene } from '@pascal-app/core'
 import { projectApi, replyOf, uuid } from './http'
-import { hiddenLevels, requestFrame } from './view'
 
 /** A capture our server kept: its operation id and project-relative files. */
 export type SavedCapture = { id: string; image: string; sidecar: string; captured_at?: string }
@@ -52,21 +51,4 @@ export async function saveCapture(
     'Salvataggio non riuscito',
   )
   return { id, ...capture, captured_at: new Date().toISOString() }
-}
-
-/**
- * Capture the current view of the scene this page edits: its saved version and graph hash, the
- * levels the view leaves out (read before the frame, as shown), the frame and its camera.
- */
-export async function captureView(projectId: string, sceneId: string): Promise<SavedCapture> {
-  const scene = await stampScene(sceneId)
-  const hidden = hiddenLevels()
-  return saveCapture(await requestFrame(projectId), scene, hidden)
-}
-
-/** The project's newest capture, so the Foto panel reopens on it; null before the first. */
-export async function latestCapture(sceneId: string): Promise<SavedCapture | null> {
-  const response = await fetch(`${projectApi(sceneId)}/pascal/captures`, { cache: 'no-store' })
-  return (await replyOf<{ capture: SavedCapture | null }>(response, 'Cattura non disponibile'))
-    .capture
 }
