@@ -7,6 +7,7 @@ import { currentSceneId } from './capture'
 import { errorMessage } from './http'
 import { exportGlb } from './model-export'
 import { currentPlan, drawPlan, type Plan, planDimensions, type Sheet, sheetUrl } from './plan'
+import { when } from './ui'
 import { useStep } from './use-step'
 import { Viewer } from './viewer'
 
@@ -47,7 +48,7 @@ export default function PiantaPanel() {
     sheetUrl(sceneId, kind, plan?.drawn_at ?? '', id || undefined)
   const notes = plan
     ? [
-        new Date(plan.drawn_at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }),
+        when(plan.drawn_at),
         ...(plan.dimensions ? [count(plan.dimensions, 'quota tua', 'quote tue')] : []),
         ...(plan.oblique_left_out ? [`${plan.oblique_left_out} oblique non stampate`] : []),
       ]

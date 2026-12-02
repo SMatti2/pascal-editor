@@ -1,4 +1,4 @@
-/* What the Foto panel's tabs share: the date they print and their button and field styles. */
+/* What the Foto, Note and Pianta panels share: the date they print and their button and field styles. */
 
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
