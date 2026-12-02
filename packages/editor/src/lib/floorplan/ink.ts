@@ -20,6 +20,26 @@ const FURNITURE_FILL = 'rgba(255, 255, 255, 0.6)'
 /** Below this chroma (max − min channel, 0–1) a colour counts as a grey: Pascal's slates are 0.09–0.14, its accents 0.33 and up. */
 const GREY_CHROMA = 0.2
 
+/** The live plan panel's light palette, in the same inks: grey paper, a faint grid. */
+const PLAN_INK_PALETTE = {
+  surface: '#d4d4d4',
+  minorGrid: '#c4c4c4',
+  majorGrid: '#b4b4b4',
+  minorGridOpacity: 0.5,
+  majorGridOpacity: 0.7,
+  slabFill: FLOOR,
+  slabStroke: '#bdbdbd',
+  wallFill: CUT,
+  wallStroke: INK,
+  wallInnerStroke: 'rgba(43, 43, 43, 0.58)',
+  measurementStroke: '#262626',
+  openingFill: FLOOR,
+  openingStroke: INK,
+} as const
+
+/** Pascal's light plan palette with our inks laid over it. */
+export const withPlanInk = <T extends object>(palette: T) => ({ ...palette, ...PLAN_INK_PALETTE })
+
 const FURNITURE = new Set(['item', 'imported-mesh', 'cabinet', 'shelf'])
 
 type Rgba = { r: number; g: number; b: number; a: number }

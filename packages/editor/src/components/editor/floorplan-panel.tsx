@@ -120,6 +120,7 @@ import {
   getFloorplanWall as getSharedFloorplanWall,
   type FloorplanNodeTransform as SharedFloorplanNodeTransform,
 } from '../../lib/floorplan'
+import { withPlanInk } from '../../lib/floorplan/ink'
 // Site-plan view. Owned under `lib/floorplan/site-plan/**`; this panel
 // only chooses between it and the registry layer, and mounts the switch.
 import {
@@ -7079,24 +7080,23 @@ export function FloorplanPanel({
             curveHandleStroke: '#0f766e',
             curveHandleHoverStroke: '#14b8a6',
           }
-        : {
-            // msestate: presentation plan (ink.ts), grey paper, a faint grid
-            surface: '#d4d4d4',
-            minorGrid: '#c4c4c4',
-            majorGrid: '#b4b4b4',
-            minorGridOpacity: 0.5,
-            majorGridOpacity: 0.7,
-            slabFill: '#e4e4e4',
-            slabStroke: '#bdbdbd',
+        : withPlanInk({
+            surface: '#ffffff',
+            minorGrid: '#94a3b8',
+            majorGrid: '#475569',
+            minorGridOpacity: 0.7,
+            majorGridOpacity: 0.9,
+            slabFill: '#f6f6f6',
+            slabStroke: '#9e9e9e',
             selectedSlabFill: 'rgba(59, 130, 246, 0.14)',
             selectedSlabStroke: '#3b82f6',
             ceilingFill: '#f6f6f6',
             ceilingStroke: '#9e9e9e',
             selectedCeilingFill: 'rgba(59, 130, 246, 0.16)',
             selectedCeilingStroke: '#2563eb',
-            wallFill: '#9a9a9a',
-            wallStroke: '#2b2b2b',
-            wallInnerStroke: 'rgba(43, 43, 43, 0.58)',
+            wallFill: '#1f2937',
+            wallStroke: 'rgba(31, 41, 55, 0.9)',
+            wallInnerStroke: 'rgba(71, 85, 105, 0.58)',
             wallShadow: 'rgba(15, 23, 42, 0.1)',
             wallHoverStroke: '#60a5fa',
             deleteFill: '#fca5a5',
@@ -7107,12 +7107,12 @@ export function FloorplanPanel({
             selectedStroke: '#3b82f6',
             draftFill: planDraftColors(false).fill,
             draftStroke: planDraftColors(false).stroke,
-            measurementStroke: '#262626',
+            measurementStroke: '#334155',
             cursor: planDraftColors(false).cursor,
             editCursor: '#8381ed',
             anchor: '#4338ca',
-            openingFill: '#e4e4e4',
-            openingStroke: '#2b2b2b',
+            openingFill: '#ffffff',
+            openingStroke: '#171717',
             roofFill: 'rgba(14, 165, 233, 0.08)',
             roofActiveFill: 'rgba(14, 165, 233, 0.14)',
             roofSelectedFill: 'rgba(14, 165, 233, 0.2)',
@@ -7135,7 +7135,7 @@ export function FloorplanPanel({
             curveHandleFill: '#ccfbf1',
             curveHandleStroke: '#0f766e',
             curveHandleHoverStroke: '#14b8a6',
-          },
+          }), // msestate: presentation plan inks (lib/floorplan/ink.ts)
     [isDark],
   )
   const wallSelectionHatchId = useMemo(() => `floorplan-wall-selection-hatch-${isDark}`, [isDark])
