@@ -80,18 +80,31 @@ function ringPath(rings: readonly (readonly FloorplanPoint[])[]): string {
   return rings.map((ring) => `M${ring.map(([x, y]) => `${x} ${y}`).join('L')}Z`).join('')
 }
 
+type PlacedBlock = Pick<BlockNode, 'position' | 'topology'>
+
+/** World heights of the block's lowest and highest vertex; null when it has no vertices. */
+function blockHeightSpan(node: PlacedBlock): { bottom: number; top: number } | null {
+  const { vertices } = node.topology
+  if (vertices.length === 0) return null
+  let bottom = Number.POSITIVE_INFINITY
+  let top = Number.NEGATIVE_INFINITY
+  for (const vertex of vertices) {
+    bottom = Math.min(bottom, vertex.position[1])
+    top = Math.max(top, vertex.position[1])
+  }
+  return { bottom: node.position[1] + bottom, top: node.position[1] + top }
+}
+
 /** True when the block's lowest vertex stands above the plan cut. */
-export function isOverheadBlock(node: Pick<BlockNode, 'position' | 'topology'>): boolean {
-  let minY = Number.POSITIVE_INFINITY
-  for (const vertex of node.topology.vertices) minY = Math.min(minY, vertex.position[1])
-  if (!Number.isFinite(minY)) return false
-  return node.position[1] + minY > PLAN_CUT_HEIGHT
+export function isOverheadBlock(node: PlacedBlock): boolean {
+  const span = blockHeightSpan(node)
+  return span !== null && span.bottom > PLAN_CUT_HEIGHT
 }
 
 /** True when the plan cut passes through the block: in plan it is wall, drawn as one. */
-export function isCutBlock(node: Pick<BlockNode, 'position' | 'topology'>): boolean {
-  const ys = node.topology.vertices.map((vertex) => node.position[1] + vertex.position[1])
-  return ys.length > 0 && Math.min(...ys) <= PLAN_CUT_HEIGHT && Math.max(...ys) > PLAN_CUT_HEIGHT
+export function isCutBlock(node: PlacedBlock): boolean {
+  const span = blockHeightSpan(node)
+  return span !== null && span.bottom <= PLAN_CUT_HEIGHT && span.top > PLAN_CUT_HEIGHT
 }
 
 export function buildBlockFloorplan(
